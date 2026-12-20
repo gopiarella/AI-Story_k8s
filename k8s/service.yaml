@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-story-generator
+  namespace: ai-story-generator
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: ai-story-generator
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

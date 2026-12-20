@@ -347,8 +347,9 @@ async function handleChatSend() {
         }
     } catch (err) {
         console.error(err);
-        addChatMessage('Sorry, I encountered an error. Please try again.', 'assistant');
-        showToast('Failed to process request. Please try again.', 'error');
+        const errorMessage = err.message || 'Failed to process request.';
+        addChatMessage(`Sorry, I couldn't save or process that request: ${errorMessage}`, 'assistant');
+        showToast(errorMessage, 'error');
     } finally {
         sendBtn.disabled = false;
     }

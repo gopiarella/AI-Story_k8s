@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ai-story-generator-config
+  namespace: ai-story-generator
+data:
+  MONGODB_DATABASE: ai_story_generator
+  MONGODB_COLLECTION: conversations
