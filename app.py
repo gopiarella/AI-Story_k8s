@@ -10,8 +10,6 @@ from reportlab.lib.pagesizes import letter
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from dotenv import load_dotenv
-from pymongo import MongoClient
-from datetime import datetime, timezone
 from pathlib import Path
 
 # ---------------------------------------------------------
@@ -20,10 +18,6 @@ from pathlib import Path
 load_dotenv(Path(__file__).with_name(".env"))
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-MONGODB_URI = os.getenv("MONGODB_URI")
-MONGODB_DATABASE = os.getenv("MONGODB_DATABASE", "ai_story_generator")
-MONGODB_COLLECTION = os.getenv("MONGODB_COLLECTION", "conversations")
-
 if not GEMINI_API_KEY:
     raise RuntimeError(
         "GEMINI_API_KEY is not set. "
@@ -31,34 +25,6 @@ if not GEMINI_API_KEY:
     )
 
 app = Flask(__name__)
-
-_mongo_client = None
-
-
-def save_conversation(question, answer, **metadata):
-    """Persist one successful user request and its generated answer."""
-    global _mongo_client
-
-    if not MONGODB_URI:
-        raise RuntimeError(
-            "MONGODB_URI is not set. Add your MongoDB connection string to .env."
-        )
-
-    if _mongo_client is None:
-        _mongo_client = MongoClient(
-            MONGODB_URI,
-            serverSelectionTimeoutMS=5000,
-        )
-
-    document = {
-        "question": question,
-        "answer": answer,
-        "createdAt": datetime.now(timezone.utc),
-    }
-    if metadata:
-        document["metadata"] = metadata
-
-    _mongo_client[MONGODB_DATABASE][MONGODB_COLLECTION].insert_one(document)
 
 # Gemini REST API configuration
 GEMINI_API_URL = (
@@ -219,14 +185,6 @@ Story: [Generated sequel with proper chapter and passage structure]
 
                 story_content = "\n".join(remaining_lines).strip()
                 break
-
-        save_conversation(
-            story_part1,
-            {"title": title, "content": story_content},
-            type="sequel",
-            genre=genre,
-            characters=characters,
-        )
 
         return jsonify({
             "success": True,
@@ -531,17 +489,6 @@ Story: [Generated story content]
                     story_lines
                 ).strip()
 
-            save_conversation(
-                user_message,
-                {"response": response_text, "story": {
-                    "title": title,
-                    "content": story_content,
-                }},
-                type="story_generation",
-                genre=genre,
-                characters=characters,
-            )
-
             return jsonify({
                 "success": True,
                 "response": response_text,
@@ -572,12 +519,6 @@ Keep the response concise and friendly.
 """
 
             response = call_gemini_api(prompt)
-
-            save_conversation(
-                user_message,
-                response,
-                type="chat",
-            )
 
             return jsonify({
                 "success": True,

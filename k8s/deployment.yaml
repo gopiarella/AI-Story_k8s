@@ -24,8 +24,6 @@ spec:
               containerPort: 8080
               protocol: TCP
           envFrom:
-            - configMapRef:
-                name: ai-story-generator-config
             - secretRef:
                 name: ai-story-generator-secrets
           readinessProbe:

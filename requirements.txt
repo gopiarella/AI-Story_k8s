@@ -4,5 +4,4 @@ python-dotenv
 python-docx
 PyPDF2
 reportlab
-pymongo
 gunicorn

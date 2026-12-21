@@ -80,17 +80,13 @@ jobs:
       - name: Apply namespace and runtime configuration
         run: |
           test -n "$GEMINI_API_KEY"
-          test -n "$MONGODB_URI"
           kubectl apply -f k8s/namespace.yaml
-          kubectl apply -f k8s/configmap.yaml
           kubectl create secret generic ai-story-generator-secrets \
             --namespace "$K8S_NAMESPACE" \
             --from-literal="GEMINI_API_KEY=${GEMINI_API_KEY}" \
-            --from-literal="MONGODB_URI=${MONGODB_URI}" \
             --dry-run=client -o yaml | kubectl apply -f -
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          MONGODB_URI: ${{ secrets.MONGODB_URI }}
 
       - name: Apply Kubernetes resources
         run: |
