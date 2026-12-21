@@ -4,7 +4,7 @@ metadata:
   name: ai-story-generator
   namespace: ai-story-generator
 spec:
-  type: ClusterIP
+  type: NodePort
   selector:
     app.kubernetes.io/name: ai-story-generator
   ports:

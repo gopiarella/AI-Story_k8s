@@ -18,10 +18,11 @@ Install the controller with Helm (run once per cluster):
 helm upgrade --install nginx-ingress oci://ghcr.io/nginx/charts/nginx-ingress \
   --version 2.9.2 \
   --namespace nginx-ingress --create-namespace \
-  --set controller.service.type=LoadBalancer
+  --set controller.service.type=LoadBalancer \
+  --set controller.allowEmptyIngressHost=true
 ```
 
-Wait for the controller Service to receive an external address with `kubectl get service -n nginx-ingress`. Configure DNS to point your hostname to that address if you want to use a custom domain. The Helm chart creates the `nginx` IngressClass used by this app.
+Wait for the controller Service to receive an external address with `kubectl get service -n nginx-ingress`. The controller is configured to accept hostless Ingresses, so you can access the app through that address directly. Configure DNS and add a host to `k8s/ingress.yaml` if you want to use a custom domain. Hostless Ingresses do not support `spec.tls`; configure a default TLS secret on the controller if HTTPS is needed.
 
 Configure GitHub repository variables:
 
