@@ -4,9 +4,21 @@ Flask story generation app packaged as a Docker image and deployed to Amazon EKS
 
 ## CI/CD behavior
 
-- Opening or updating a pull request to `main` runs a Docker build. Pull request jobs do not receive AWS credentials and do not publish or deploy images.
-- Pushing a merge commit to `main` builds the image, pushes it to ECR with the commit SHA as its tag, and rolls that image out to EKS.
+- Pull requests to `main` or `develop` run unit, API, and integration tests, then build and health-check a Docker container. Pull request jobs do not receive AWS credentials and do not publish or deploy images.
+- Pushing to `develop` runs the same checks before pushing the image to ECR, deploying to the `development` GitHub environment in the `ai-story-generator-dev` namespace, and checking `/healthz`.
+- Pushing to `main` runs the same checks before pushing the image to ECR and deploying to the existing `production` GitHub environment and `ai-story-generator` namespace. A test, container check, or deployment smoke-test failure stops subsequent workflow stages.
 - The EKS workload reads the Gemini API key from a Kubernetes Secret. The pipeline synchronizes it from GitHub Actions secrets on each deployment.
+
+## Running tests
+
+Install the application and test dependencies and run all test groups with:
+
+```sh
+python -m pip install -r requirements-dev.txt
+pytest -q tests
+```
+
+Unit, Flask test-client API, and application integration tests are organized under `tests/unit`, `tests/api`, and `tests/integration`. Gemini requests are mocked; no Gemini API key or external network access is needed.
 
 ## AWS and GitHub setup
 
@@ -24,7 +36,7 @@ helm upgrade --install nginx-ingress oci://ghcr.io/nginx/charts/nginx-ingress \
 
 Wait for the controller Service to receive an external address with `kubectl get service -n nginx-ingress`. The controller is configured to accept hostless Ingresses, so you can access the app through that address directly. Configure DNS and add a host to `k8s/ingress.yaml` if you want to use a custom domain. Hostless Ingresses do not support `spec.tls`; configure a default TLS secret on the controller if HTTPS is needed.
 
-Configure GitHub repository variables:
+Configure the following variables on both the GitHub `development` and `production` environments. Use the development EKS cluster values for `development` and the existing cluster values for `production`:
 
 | Variable | Value |
 | --- | --- |
@@ -32,7 +44,7 @@ Configure GitHub repository variables:
 | `ECR_REPOSITORY` | Existing ECR repository name |
 | `EKS_CLUSTER_NAME` | Existing EKS cluster name |
 
-Configure GitHub repository secrets (or production environment secrets) for AWS and the app:
+Configure these secrets on both environments (or use appropriately scoped repository secrets):
 
 | Secret | Value |
 | --- | --- |
