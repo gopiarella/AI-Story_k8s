@@ -1,5 +1,9 @@
 FROM python:3.12-alpine3.25
 
+RUN apk update \
+    && apk upgrade \
+    && rm -rf /var/cache/apk/*
+
 WORKDIR /app
 
 COPY requirements.txt .
