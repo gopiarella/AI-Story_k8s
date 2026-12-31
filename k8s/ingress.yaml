@@ -5,21 +5,13 @@ metadata:
   name: ai-story-generator
   namespace: ai-story-generator
   annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/limit-rps: "5"
     nginx.ingress.kubernetes.io/limit-burst-multiplier: "2"
 
 spec:
   ingressClassName: nginx
-
-  tls:
-    - hosts:
-        - acc01705f2f2c4143b81e2a4eb51c409-1875468056.ap-southeast-2.elb.amazonaws.com
-      secretName: nginx-tls-secret
-
   rules:
-    - host: acc01705f2f2c4143b81e2a4eb51c409-1875468056.ap-southeast-2.elb.amazonaws.com
-      http:
+    - http:
         paths:
           - path: /
             pathType: Prefix
