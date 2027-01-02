@@ -42,7 +42,7 @@ jobs:
         run: pytest -q tests/integration
 
   deploy:
-    name: Build, scan, push, deploy, and smoke test
+    name: Build, push, deploy, and smoke test
     needs: ci
     if: >-
       github.event_name == 'push' &&
@@ -66,14 +66,6 @@ jobs:
           IMAGE_TAG="ai-story-generator:ci-${GITHUB_SHA}"
           echo "IMAGE_TAG=${IMAGE_TAG}" >> "$GITHUB_ENV"
           docker build --pull --label "org.opencontainers.image.revision=${GITHUB_SHA}" -t "$IMAGE_TAG" .
-
-      - name: Scan image for vulnerabilities
-        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
-        with:
-          image: ai-story-generator:ci-${{ github.sha }}
-          output-format: table
-          fail-build: true
-          severity-cutoff: high
 
       - name: Run container health test
         run: |

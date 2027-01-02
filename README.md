@@ -5,8 +5,8 @@ Flask story generation app packaged as a Docker image and deployed to Amazon EKS
 ## CI/CD behavior
 
 - Pull requests to `main` or `develop` run unit, API, and integration tests. They do not receive AWS credentials or build/publish a container image.
-- Pushing to `develop` runs the same tests, builds one image, fails the deployment if Grype finds high or critical vulnerabilities, health-checks that image, then tags and pushes the same image to ECR. It deploys that ECR image to the `development` GitHub environment in the `ai-story-generator-dev` namespace and checks `/healthz`.
-- Pushing to `main` runs the same checks and image flow, then deploys the ECR image to the existing `production` GitHub environment and `ai-story-generator` namespace. A test, vulnerability scan, container check, or deployment smoke-test failure stops subsequent workflow stages.
+- Pushing to `develop` runs the same tests, builds one image, health-checks that image, then tags and pushes the same image to ECR. It deploys that ECR image to the `development` GitHub environment in the `ai-story-generator-dev` namespace and checks `/healthz`.
+- Pushing to `main` runs the same checks and image flow, then deploys the ECR image to the existing `production` GitHub environment and `ai-story-generator` namespace. A test, container check, or deployment smoke-test failure stops subsequent workflow stages.
 - The EKS workload reads the Gemini API key from a Kubernetes Secret. The pipeline synchronizes it from GitHub Actions secrets on each deployment.
 
 ## Running tests
